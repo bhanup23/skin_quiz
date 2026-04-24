@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Studio — Find Your Skin Ritual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:       #C94B78;
+    --rose-dark:  #9B3059;
+    --rose-deep:  #6B1A35;
+    --rose-50:    #FDF0F5;
+    --rose-100:   #FADADF;
+    --rose-200:   #F5B8C8;
+    --ink:        #1E1A18;
+    --ink-2:      #3A3430;
+    --muted:      #7A706A;
+    --soft:       #A89F9A;
+    --cream:      #FDFAF7;
+    --white:      #FFFFFF;
+    --border:     rgba(180,100,130,0.15);
+    --border-mid: rgba(180,100,130,0.25);
+    --shadow-sm:  0 2px 12px rgba(100,30,60,0.06);
+    --shadow-md:  0 8px 32px rgba(100,30,60,0.10);
+    --shadow-lg:  0 20px 60px rgba(100,30,60,0.14);
+    --radius:     14px;
+    --radius-sm:  8px;
+    --radius-xl:  24px;
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* ── Layout shell ── */
+  #app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Progress bar ── */
+  #progress-track {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: 3px;
+    background: var(--rose-100);
+    z-index: 100;
+    display: none;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--rose-dark));
+    border-radius: 0 2px 2px 0;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* ── Screen system ── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0;
+    animation: slideUp 0.32s cubic-bezier(0.4,0,0.2,1) both;
+  }
+  .screen.active { display: flex; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════════════════════════════
+     HERO / LANDING
+  ═══════════════════════════════════════ */
+  #screen-hero {
+    background: var(--white);
+    justify-content: space-between;
+  }
+
+  .hero-top {
+    padding: 52px 28px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .brand-dot {
+    width: 8px; height: 8px;
+    background: var(--rose);
+    border-radius: 50%;
+  }
+  .brand-name {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--rose-50);
+    border: 1px solid var(--rose-200);
+    border-radius: 30px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--rose-dark);
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--rose);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .hero-title em {
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .trust-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .trust-item {
+    background: var(--rose-50);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .trust-icon {
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .trust-text {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .urgency-strip {
+    background: linear-gradient(135deg, #FFF3E0, #FFE8CC);
+    border: 1px solid #FFD08A;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #7A4A00;
+    font-weight: 400;
+  }
+  .urgency-strip span { font-weight: 500; }
+
+  .hero-bottom {
+    padding: 0 28px 40px;
+  }
+
+  /* ── Decorative image strip ── */
+  .hero-visual {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(160deg, var(--rose-50) 0%, var(--rose-100) 60%, var(--rose-200) 100%);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    flex-shrink: 0;
+  }
+  .hero-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 120px 80px at 20% 60%, rgba(201,75,120,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 160px 100px at 80% 30%, rgba(201,75,120,0.08) 0%, transparent 70%);
+  }
+  .hero-visual-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .hero-visual-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--rose-deep);
+    font-weight: 500;
+  }
+  .hero-circles {
+    display: flex;
+    gap: 10px;
+  }
+  .hc {
+    border-radius: 50%;
+    background: rgba(201,75,120,0.15);
+    border: 1px solid rgba(201,75,120,0.2);
+  }
+  .hc-1 { width: 36px; height: 36px; }
+  .hc-2 { width: 28px; height: 28px; margin-top: 8px; background: rgba(201,75,120,0.22); }
+  .hc-3 { width: 44px; height: 44px; background: rgba(201,75,120,0.10); }
+
+  /* ═══════════════════════════════════════
+     QUIZ SCREENS
+  ═══════════════════════════════════════ */
+  .quiz-shell {
+    padding: 28px 24px 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .quiz-back-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border-mid);
+    border-radius: 50%;
+    background: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--muted);
+    transition: all var(--transition);
+    flex-shrink: 0;
+  }
+  .quiz-back-btn:hover { background: var(--rose-50); border-color: var(--rose); color: var(--rose); }
+  .quiz-back-btn.hidden { visibility: hidden; }
+
+  .step-indicator {
+    font-size: 12px;
+    color: var(--soft);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+  .step-indicator strong { color: var(--rose); font-weight: 500; }
+
+  .quiz-q {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .quiz-sub {
+    font-size: 13px;
+    color: var(--soft);
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+
+  /* ── Option cards ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .option-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--rose-50), transparent);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .option-card:hover { border-color: var(--rose-200); box-shadow: var(--shadow-sm); }
+  .option-card:hover::after { opacity: 1; }
+  .option-card.selected {
+    border-color: var(--rose);
+    background: var(--rose-50);
+    box-shadow: 0 0 0 3px rgba(201,75,120,0.08);
+  }
+  .option-card.selected::after { opacity: 0; }
+
+  .opt-marker {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+  }
+  .option-card.selected .opt-marker {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+  .opt-marker::after {
+    content: '';
+    width: 7px; height: 7px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .option-card.selected .opt-marker::after { opacity: 1; }
+
+  .opt-text { flex: 1; }
+  .opt-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 2px;
+    line-height: 1.3;
+  }
+  .opt-desc {
+    font-size: 12px;
+    color: var(--soft);
+    line-height: 1.4;
+    font-weight: 300;
+  }
+  .option-card.selected .opt-label { color: var(--rose-deep); }
+  .option-card.selected .opt-desc { color: var(--rose-dark); opacity: 0.7; }
+
+  /* ── Quiz nav ── */
+  .quiz-nav {
+    margin-top: 24px;
+    flex-shrink: 0;
+  }
+
+  /* ═══════════════════════════════════════
+     LEAD FORM
+  ═══════════════════════════════════════ */
+  #screen-form .quiz-shell { justify-content: space-between; }
+
+  .form-intro {
+    margin-bottom: 24px;
+  }
+  .form-badge {
+    display: inline-block;
+    background: var(--rose-50);
+    color: var(--rose-dark);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .form-fields { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+  .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field-label span { color: var(--rose); margin-left: 2px; }
+  .field-input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    transition: all var(--transition);
+  }
+  .field-input::placeholder { color: var(--soft); }
+  .field-input:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(201,75,120,0.08); }
+  .field-input:hover:not(:focus) { border-color: var(--border-mid); }
+
+  .consent-text {
+    font-size: 11px;
+    color: var(--soft);
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+  .consent-text a { color: var(--rose); text-decoration: none; }
+
+  /* ═══════════════════════════════════════
+     RESULT SCREEN
+  ═══════════════════════════════════════ */
+  #screen-result {
+    background: var(--cream);
+    padding-bottom: 40px;
+  }
+
+  .result-hero {
+    background: linear-gradient(160deg, var(--rose-50) 0%, #FFF0F4 50%, #FDE8EF 100%);
+    padding: 48px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(201,75,120,0.08) 0%, transparent 70%);
+    top: -60px; right: -60px;
+    border-radius: 50%;
+  }
+  .result-hero::after {
+    content: '';
+    position: absolute;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(201,75,120,0.05) 0%, transparent 70%);
+    bottom: -30px; left: -30px;
+    border-radius: 50%;
+  }
+
+  .result-greeting {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 400;
+    position: relative;
+  }
+  .result-tag {
+    display: inline-block;
+    background: rgba(201,75,120,0.12);
+    color: var(--rose-dark);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .result-ritual-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 500;
+    color: var(--rose-deep);
+    line-height: 1.15;
+    margin-bottom: 8px;
+    position: relative;
+    letter-spacing: -0.01em;
+  }
+  .result-tagline {
+    font-size: 14px;
+    color: var(--rose-dark);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    position: relative;
+    opacity: 0.85;
+  }
+
+  .result-body { padding: 24px 20px 0; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 12px;
+  }
+
+  /* ── Treatment cards ── */
+  .treatment-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .treatment-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .tc-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .tc-badge {
+    background: var(--rose-50);
+    color: var(--rose-dark);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tc-desc { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 300; }
+  .tc-price { font-size: 12px; color: var(--rose); font-weight: 500; }
+
+  /* ── Offer box ── */
+  .offer-box {
+    background: linear-gradient(135deg, #FFF8E1, #FFF3CC);
+    border: 1px solid #FFD54F;
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .offer-label { font-size: 11px; color: #7A5500; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .offer-code {
+    font-family: 'DM Sans', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: #5A3800;
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  .offer-expiry { font-size: 12px; color: #9A6800; }
+  .offer-expiry strong { font-weight: 500; }
+
+  /* ── Share strip ── */
+  .share-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .share-icon { font-size: 16px; flex-shrink: 0; }
+  .share-text { font-size: 12px; color: var(--muted); flex: 1; line-height: 1.4; font-weight: 300; }
+  .share-text strong { color: var(--ink); font-weight: 500; }
+
+  /* ═══════════════════════════════════════
+     BUTTONS
+  ═══════════════════════════════════════ */
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 20px rgba(201,75,120,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(201,75,120,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled {
+    background: #E8D5DC;
+    color: #B89AA2;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+  .btn-arrow { font-size: 16px; transition: transform var(--transition); }
+  .btn-primary:not(:disabled):hover .btn-arrow { transform: translateX(3px); }
+
+  .btn-wa {
+    width: 100%;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.25);
+    margin-bottom: 10px;
+  }
+  .btn-wa:hover { background: #1DA851; box-shadow: 0 8px 28px rgba(37,211,102,0.35); transform: translateY(-1px); }
+  .btn-wa-icon { font-size: 20px; }
+
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border-mid);
+    border-radius: 50px;
+    padding: 13px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: center;
+  }
+  .btn-secondary:hover { border-color: var(--rose-200); color: var(--rose); background: var(--rose-50); }
+
+  .result-cta-section { padding: 0 20px; }
+
+  /* ── Decorative divider ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-mid), transparent);
+    margin: 4px 0 20px;
+  }
+
+  /* ── Scroll fade for result ── */
+  .result-scroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+  }
+
+  /* ── Confetti burst on result ── */
+  .confetti-wrap {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: confettiFall 1.4s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(280px) rotate(540deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Progress bar -->
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <!-- ══════════════════════════════
+       SCREEN 0: HERO
+  ══════════════════════════════ -->
+  <div id="screen-hero" class="screen active">
+    <div class="hero-top">
+      <div class="brand-line">
+        <div class="brand-dot"></div>
+        <div class="brand-name">Glow Studio</div>
+      </div>
+
+      <div class="hero-badge">Free · 90 seconds · No spam</div>
+
+      <h1 class="hero-title">
+        What does your skin<br><em>actually</em> need?
+      </h1>
+
+      <p class="hero-desc">
+        Skip the guesswork. Answer 5 quick questions and we'll tell you exactly which facial will fix your biggest skin concern — plus a discount to try it.
+      </p>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon">✦</div>
+          <div class="trust-text">2,400+ women helped this year</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">◎</div>
+          <div class="trust-text">Built by certified skin therapists</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">◇</div>
+          <div class="trust-text">One-time WhatsApp only</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">◈</div>
+          <div class="trust-text">Exclusive discount included</div>
+        </div>
+      </div>
+
+      <div class="urgency-strip">
+        <span>⏳</span>
+        Only <span>8 new-client slots</span> open this week at our studio
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-visual-text">
+        <div class="hero-visual-title">Your skin ritual awaits</div>
+        <div class="hero-circles">
+          <div class="hc hc-1"></div>
+          <div class="hc hc-2"></div>
+          <div class="hc hc-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <button class="btn-primary" onclick="startQuiz()">
+        Find my skin ritual
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN Q1
+  ══════════════════════════════ -->
+  <div id="screen-q1" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn hidden" onclick="goBack()">←</button>
+          <div class="step-indicator">Question <strong>1</strong> of 5</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="quiz-q">How does your skin feel by 2 pm?</div>
+        <div class="quiz-sub">Be honest — this shapes your whole recommendation</div>
+        <div class="options" id="opts-q1">
+          <div class="option-card" onclick="pick(this,'q1','oily')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Shiny and greasy all over</div>
+              <div class="opt-desc">Foundation slides off, T-zone looks slick by midday</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q1','dry')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Tight and flaky</div>
+              <div class="opt-desc">Feels like it needs water constantly, sometimes patches</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q1','combo')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Mixed — oily center, dry cheeks</div>
+              <div class="opt-desc">Can't find products that work for the whole face</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q1','sensitive')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Red and reactive</div>
+              <div class="opt-desc">Flares up easily, feels irritated by most products</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-q1" disabled onclick="nextQuestion(2)">
+          Continue <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN Q2
+  ══════════════════════════════ -->
+  <div id="screen-q2" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn" onclick="goBack(1)">←</button>
+          <div class="step-indicator">Question <strong>2</strong> of 5</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="quiz-q">What's your biggest skin frustration right now?</div>
+        <div class="quiz-sub">Pick the one that bothers you most — this drives your result</div>
+        <div class="options" id="opts-q2">
+          <div class="option-card" onclick="pick(this,'q2','acne')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Breakouts and clogged pores</div>
+              <div class="opt-desc">Whiteheads, blackheads, or recurring cystic acne</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q2','dull')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Dullness and uneven tone</div>
+              <div class="opt-desc">Skin looks tired, no natural glow even after sleeping well</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q2','aging')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Fine lines and loss of firmness</div>
+              <div class="opt-desc">Skin looks less plump and elastic than it used to</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q2','pigment')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Dark spots and pigmentation</div>
+              <div class="opt-desc">Sun damage, melasma, or stubborn post-acne marks</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-q2" disabled onclick="nextQuestion(3)">
+          Continue <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN Q3
+  ══════════════════════════════ -->
+  <div id="screen-q3" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn" onclick="goBack(2)">←</button>
+          <div class="step-indicator">Question <strong>3</strong> of 5</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="quiz-q">When did you last get a professional facial?</div>
+        <div class="quiz-sub">No judgment — helps us calibrate the intensity</div>
+        <div class="options" id="opts-q3">
+          <div class="option-card" onclick="pick(this,'q3','never')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Never tried one</div>
+              <div class="opt-desc">Not sure what to expect from a professional treatment</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q3','yearplus')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Over a year ago</div>
+              <div class="opt-desc">Used to go occasionally, then stopped</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q3','months')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">3 to 6 months back</div>
+              <div class="opt-desc">Occasional visits when I remember to book</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q3','regular')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Monthly or more often</div>
+              <div class="opt-desc">It's already part of my regular routine</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-q3" disabled onclick="nextQuestion(4)">
+          Continue <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN Q4
+  ══════════════════════════════ -->
+  <div id="screen-q4" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn" onclick="goBack(3)">←</button>
+          <div class="step-indicator">Question <strong>4</strong> of 5</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="quiz-q">What's your biggest hesitation about booking?</div>
+        <div class="quiz-sub">This helps us personalise your follow-up message</div>
+        <div class="options" id="opts-q4">
+          <div class="option-card" onclick="pick(this,'q4','price')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">The price seems high</div>
+              <div class="opt-desc">Not sure if it's worth the spend</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q4','results')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Not sure it'll actually work</div>
+              <div class="opt-desc">Worried about wasting time and money</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q4','time')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">I don't have time to go in-person</div>
+              <div class="opt-desc">Busy schedule makes it hard to plan ahead</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q4','none')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">No hesitation — I just wanted advice</div>
+              <div class="opt-desc">Ready to book as soon as I find the right treatment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-q4" disabled onclick="nextQuestion(5)">
+          Continue <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN Q5
+  ══════════════════════════════ -->
+  <div id="screen-q5" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn" onclick="goBack(4)">←</button>
+          <div class="step-indicator">Question <strong>5</strong> of 5</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="quiz-q">How would you describe your lifestyle?</div>
+        <div class="quiz-sub">Helps us fine-tune which treatments suit your pace</div>
+        <div class="options" id="opts-q5">
+          <div class="option-card" onclick="pick(this,'q5','hectic')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Hectic — always on the go</div>
+              <div class="opt-desc">Late nights, early mornings, not much downtime</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q5','active')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Active and outdoorsy</div>
+              <div class="opt-desc">Exercise regularly, spend time in the sun</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q5','balanced')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Balanced — fairly routine</div>
+              <div class="opt-desc">Regular sleep, decent nutrition, low stress</div>
+            </div>
+          </div>
+          <div class="option-card" onclick="pick(this,'q5','stressed')">
+            <div class="opt-marker"></div>
+            <div class="opt-text">
+              <div class="opt-label">Stressful period right now</div>
+              <div class="opt-desc">Work pressure, life changes, or poor sleep lately</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-q5" disabled onclick="goToForm()">
+          Almost there <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN: LEAD FORM
+  ══════════════════════════════ -->
+  <div id="screen-form" class="screen">
+    <div class="quiz-shell">
+      <div>
+        <div class="quiz-header">
+          <button class="quiz-back-btn" onclick="goBack(5)">←</button>
+          <div class="step-indicator">Last step</div>
+          <div style="width:36px"></div>
+        </div>
+        <div class="form-intro">
+          <div class="form-badge">Your result is ready</div>
+          <div class="quiz-q">Where should we send your skin ritual?</div>
+          <div class="quiz-sub">Your personalised recommendation + first-timer discount</div>
+        </div>
+
+        <div class="form-fields">
+          <div class="field-wrap">
+            <label class="field-label">Your first name <span>*</span></label>
+            <input class="field-input" type="text" id="inp-name" placeholder="Enter your first name" oninput="checkForm()" autocomplete="given-name" />
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">WhatsApp number <span>*</span></label>
+            <input class="field-input" type="tel" id="inp-phone" placeholder="+91 98765 43210" oninput="checkForm()" autocomplete="tel" />
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Email <span style="color:var(--soft); font-weight:300">(optional — get the full guide)</span></label>
+            <input class="field-input" type="email" id="inp-email" placeholder="you@email.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <p class="consent-text">
+          By tapping "See my ritual" you agree to receive a one-time WhatsApp message with your personalised result. No marketing blasts, ever. <a href="#">Privacy policy</a>.
+        </p>
+      </div>
+
+      <div class="quiz-nav">
+        <button class="btn-primary" id="btn-form" disabled onclick="showResult()">
+          See my skin ritual <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       SCREEN: RESULT
+  ══════════════════════════════ -->
+  <div id="screen-result" class="screen">
+    <div class="result-scroll">
+      <div class="result-hero">
+        <div class="result-greeting" id="result-greeting"></div>
+        <div class="result-tag" id="result-tag"></div>
+        <div class="result-ritual-name" id="result-ritual-name"></div>
+        <div class="result-tagline" id="result-tagline"></div>
+      </div>
+
+      <div class="result-body">
+        <div class="section-label">Your recommended treatments</div>
+        <div class="treatment-cards" id="treatment-cards"></div>
+
+        <div class="divider"></div>
+
+        <div class="section-label">Your exclusive offer</div>
+        <div class="offer-box">
+          <div class="offer-label">First-timer discount</div>
+          <div class="offer-code" id="offer-code"></div>
+          <div class="offer-expiry">Valid for <strong>48 hours</strong> · 20% off your first visit</div>
+        </div>
+
+        <div class="share-strip">
+          <div class="share-icon">💬</div>
+          <div class="share-text">Know someone struggling with their skin? <strong>Share this quiz</strong> — it takes 90 seconds and the results are genuinely personalised.</div>
+        </div>
+      </div>
+
+      <div class="result-cta-section">
+        <button class="btn-wa" id="btn-wa" onclick="openWhatsApp()">
+          <span class="btn-wa-icon">📲</span>
+          Book my slot on WhatsApp
+        </button>
+        <button class="btn-secondary" onclick="retakeQuiz()">Retake quiz</button>
+      </div>
+
+      <div style="height: 24px;"></div>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<!-- Confetti container -->
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const answers = {};
+let currentScreen = 'hero';
+
+const WA_NUMBER = '919876543210'; // ← Replace with actual number (country code + number, no +)
+
+// ══════════════════════════════════════════════
+//  RESULT DATA
+// ══════════════════════════════════════════════
+const RESULTS = {
+  acne: {
+    tag: 'Clarifying Ritual',
+    name: 'The Clear Skin Reset',
+    tagline: 'Deep cleanse · Extractions · LED blue light therapy',
+    treatments: [
+      {
+        name: 'Salicylic Deep Cleanse Facial',
+        badge: 'Most Recommended',
+        desc: 'Clears clogged pores, controls sebum production, and visibly reduces active breakouts in a single 60-minute session.',
+        price: '₹1,800 → ₹1,440 with your code'
+      },
+      {
+        name: 'LED Blue Light Therapy Add-on',
+        badge: 'Pairs perfectly',
+        desc: 'Kills acne-causing bacteria beneath the surface without any irritation. Clinically proven, zero downtime.',
+        price: '₹500 → Free with first booking'
+      }
+    ],
+    code: 'CLEARSKIN20',
+    waMessage: (name, code) =>
+      `Hi! I just did the Glow Studio skin quiz. My result was *The Clear Skin Reset* and I have the code *${code}*. My name is ${name}. Can I book a slot this week?`
+  },
+  dull: {
+    tag: 'Brightening Ritual',
+    name: 'The Radiance Ritual',
+    tagline: 'Vitamin C infusion · Brightening enzymes · Gua sha massage',
+    treatments: [
+      {
+        name: 'Brightening Vitamin C Facial',
+        badge: 'Instant glow',
+        desc: 'Targets uneven texture and chronic dullness. Most clients leave looking visibly more awake — and that\'s after the first session.',
+        price: '₹2,200 → ₹1,760 with your code'
+      },
+      {
+        name: 'Gua Sha Lymphatic Drainage',
+        badge: 'Sculpting add-on',
+        desc: 'De-puffs and sculpts the face. The reason clients say they look rested even when they haven\'t slept more.',
+        price: '₹600 → ₹300 add-on'
+      }
+    ],
+    code: 'GLOW20',
+    waMessage: (name, code) =>
+      `Hi! I just took the Glow Studio skin quiz. My result was *The Radiance Ritual* and I have the code *${code}*. My name is ${name}. Can I book a slot this week?`
+  },
+  aging: {
+    tag: 'Firming Ritual',
+    name: 'The Firming Protocol',
+    tagline: 'Microcurrent lift · RF collagen boost · Hyaluronic plumping mask',
+    treatments: [
+      {
+        name: 'Microcurrent Lift Facial',
+        badge: 'Clinically proven',
+        desc: 'Firms and lifts using low-level electrical currents that stimulate facial muscles. Results visible in the first session, cumulative over 4–6 visits.',
+        price: '₹2,800 → ₹2,240 with your code'
+      },
+      {
+        name: 'Hyaluronic Plumping Mask',
+        badge: 'Complimentary',
+        desc: 'Infuses 72-hour deep hydration. Immediately reduces the visible appearance of fine lines post-treatment.',
+        price: 'Free with your first booking'
+      }
+    ],
+    code: 'FIRM20',
+    waMessage: (name, code) =>
+      `Hi! I just took the Glow Studio skin quiz. My result was *The Firming Protocol* and I have the code *${code}*. My name is ${name}. Can I book a slot this week?`
+  },
+  pigment: {
+    tag: 'Even-Tone Ritual',
+    name: 'The Even-Tone Edit',
+    tagline: 'AHA/BHA resurfacing · Kojic brightening · SPF consultation',
+    treatments: [
+      {
+        name: 'AHA/BHA Resurfacing Facial',
+        badge: 'Top rated',
+        desc: 'Fades dark spots, sun damage, and post-acne marks. Chemical exfoliation reveals fresher skin beneath with visible difference after the first treatment.',
+        price: '₹2,400 → ₹1,920 with your code'
+      },
+      {
+        name: 'Kojic + Niacinamide Booster',
+        badge: 'Brightening add-on',
+        desc: 'Targets melanin production at the source. Works on hormonal pigmentation and stubborn sun spots that topical products alone can\'t shift.',
+        price: '₹700 → ₹350 add-on'
+      }
+    ],
+    code: 'BRIGHT20',
+    waMessage: (name, code) =>
+      `Hi! I just took the Glow Studio skin quiz. My result was *The Even-Tone Edit* and I have the code *${code}*. My name is ${name}. Can I book a slot this week?`
+  }
+};
+
+// ══════════════════════════════════════════════
+//  SCREEN SWITCHING
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  target.classList.add('active');
+  currentScreen = id;
+  window.scrollTo(0, 0);
+  updateProgress(id);
+}
+
+function updateProgress(screenId) {
+  const track = document.getElementById('progress-track');
+  const fill = document.getElementById('progress-fill');
+  const map = {
+    'screen-hero': { show: false, pct: 0 },
+    'screen-q1':   { show: true, pct: 16 },
+    'screen-q2':   { show: true, pct: 32 },
+    'screen-q3':   { show: true, pct: 48 },
+    'screen-q4':   { show: true, pct: 64 },
+    'screen-q5':   { show: true, pct: 80 },
+    'screen-form': { show: true, pct: 92 },
+    'screen-result':{ show: true, pct: 100 }
+  };
+  const cfg = map[screenId] || { show: false, pct: 0 };
+  track.style.display = cfg.show ? 'block' : 'none';
+  fill.style.width = cfg.pct + '%';
+}
+
+function startQuiz() { showScreen('screen-q1'); }
+
+function nextQuestion(n) {
+  showScreen('screen-q' + n);
+}
+
+function goToForm() { showScreen('screen-form'); }
+
+function goBack(toQ) {
+  if (toQ) {
+    showScreen('screen-q' + toQ);
+  } else {
+    showScreen('screen-hero');
+  }
+}
+
+function retakeQuiz() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('[id^="btn-q"]').forEach(b => b.disabled = true);
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-phone').value = '';
+  document.getElementById('inp-email').value = '';
+  document.getElementById('btn-form').disabled = true;
+  showScreen('screen-hero');
+}
+
+// ══════════════════════════════════════════════
+//  OPTION SELECTION
+// ══════════════════════════════════════════════
+function pick(el, question, value) {
+  const container = el.closest('.options');
+  container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[question] = value;
+
+  const btnMap = { q1:'btn-q1', q2:'btn-q2', q3:'btn-q3', q4:'btn-q4', q5:'btn-q5' };
+  const btn = document.getElementById(btnMap[question]);
+  if (btn) btn.disabled = false;
+}
+
+// ══════════════════════════════════════════════
+//  FORM VALIDATION
+// ══════════════════════════════════════════════
+function checkForm() {
+  const name  = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  document.getElementById('btn-form').disabled = !(name.length >= 2 && phone.length >= 8);
+}
+
+// ══════════════════════════════════════════════
+//  RESULT LOGIC
+// ══════════════════════════════════════════════
+function getResultKey() {
+  const concern = answers.q2 || 'dull';
+  const keyMap = { acne: 'acne', dull: 'dull', aging: 'aging', pigment: 'pigment' };
+  return keyMap[concern] || 'dull';
+}
+
+function showResult() {
+  const key    = getResultKey();
+  const result = RESULTS[key];
+  const name   = document.getElementById('inp-name').value.trim().split(' ')[0];
+
+  // Populate result screen
+  document.getElementById('result-greeting').textContent = name + ', your personalised ritual is ready —';
+  document.getElementById('result-tag').textContent = result.tag;
+  document.getElementById('result-ritual-name').textContent = result.name;
+  document.getElementById('result-tagline').textContent = result.tagline;
+  document.getElementById('offer-code').textContent = result.code;
+
+  // Treatment cards
+  const cardsEl = document.getElementById('treatment-cards');
+  cardsEl.innerHTML = result.treatments.map(t => `
+    <div class="treatment-card">
+      <div class="tc-header">
+        <div class="tc-name">${t.name}</div>
+        <div class="tc-badge">${t.badge}</div>
+      </div>
+      <div class="tc-desc">${t.desc}</div>
+      <div class="tc-price">${t.price}</div>
+    </div>
+  `).join('');
+
+  showScreen('screen-result');
+  launchConfetti();
+}
+
+// ══════════════════════════════════════════════
+//  WHATSAPP
+// ══════════════════════════════════════════════
+function openWhatsApp() {
+  const key    = getResultKey();
+  const result = RESULTS[key];
+  const name   = document.getElementById('inp-name').value.trim().split(' ')[0] || 'there';
+  const msg    = result.waMessage(name, result.code);
+  const url    = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ══════════════════════════════════════════════
+//  CONFETTI
+// ══════════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#C94B78','#F5B8C8','#FFD54F','#9B3059','#FDE8EF','#A8E6CF'];
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const size = 5 + Math.random() * 7;
+    piece.style.cssText = `
+      left: ${10 + Math.random() * 80}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-delay: ${Math.random() * 0.5}s;
+      animation-duration: ${1.2 + Math.random() * 0.6}s;
+    `;
+    container.appendChild(piece);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 2400);
+}
+</script>
+</body>
+</html>
